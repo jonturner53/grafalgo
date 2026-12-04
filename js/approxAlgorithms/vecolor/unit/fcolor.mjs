@@ -20,7 +20,7 @@ import { coreCT } from '../fcolorCT.mjs';
 import { coreYM } from '../fcolorYM.mjs';
 import fcolorBsearch from '../fcolorBsearch.mjs';
 import FanGraph from '../FanGraph.mjs';
-import { lowerBounds, upperBounds } from '../common.mjs';
+import { lowerBounds, upperBounds } from '../fcolorCommon.mjs';
 import { randomGraph } from '../../../graphAlgorithms/misc/RandomGraph.mjs';
 import { default as random } from '../randomFcolor.mjs';
 import verify from '../verify.mjs';
