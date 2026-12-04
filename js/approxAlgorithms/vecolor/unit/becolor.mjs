@@ -9,47 +9,59 @@
 import { assert, assertEnabled as ae, disableAssert }
 		from '../../../common/Assert.mjs';
 import { Tester } from '../../../common/Testing.mjs';
-import randomBecolor from '../randomBecolor.mjs';
-import hardcase from '../hardcase.mjs';
+import * as bec from '../becolorCommon.mjs';
 import becolorMdmatch from '../becolorMdmatch.mjs';
 import becolorPmatch from '../becolorPmatch.mjs';
 import becolorSplit from '../becolorSplit.mjs';
-import verify from '../verify.mjs';
+import { hardcase, hardcaseUpperBound, hardcaseColor } from '../becolorHardcase.mjs';
 import Graph from '../../../dataStructures/graphs/Graph.mjs';
 
-//disableAssert();
+disableAssert();
+
+function hard(ni, gap=1) {
+	if (ae() && ni*ni>1024) return;
+	let g = hardcase(ni,gap);
+    let tmax = bec.maxTint(g);
+	let [lb,ub] =  [bec.splitBound(g,gap),
+					hardcaseUpperBound(ni,gap)];
+	tester.addTest(`${ni<=16 ? "small" : (ni<= 32 ? "medium" : "large")} `
+				   + `hard(${ni},${gap}) [${lb},${ub}]`, g);
+}
+
+function random(ni, id, no, reg=1, tmax=1, gap=1) {
+	if (ae() && ni*id > 2000) return;
+	let g = bec.random(ni, id, no, reg, tmax, gap);
+	let lb = bec.degreeBound(g);
+	let ub = Math.max(...g.maxDegree())-1;
+	tester.addTest(`${ni<=16 ? "small" : (ni <= 32 ? "medium" : "large")} ` +
+				   'random ' +
+				   `(${ni},${id},${no},${reg},${tmax},${gap}) [${lb},${ub}]`,g);
+}
 
 let algomap = {
-	'mdmatch' : ['mdmatch', becolorMdmatch, verify],
-	'pmatch' : ['pmatch', becolorPmatch, verify],
-	'split' : ['split', becolorSplit, verify]
+	'mdmatch' : ['mdmatch', becolorMdmatch, bec.verify],
+	'pmatch' : ['pmatch', becolorPmatch, bec.verify],
+	'split' : ['split', becolorSplit, bec.verify]
 }
 
 let args = (typeof window==='undefined' ? process.argv.slice(2): argv.slice(0));
 let tester = new Tester(args, algomap);
-
 
 let g = Graph.fromString('{a[f:1 g:3 j:4] b[g:2 h:3 i:1] c[f:2 i:3 j:4] ' +
 			 			 'd[f:4 h:2 j:3] e[h:1 i:2]}', 10, 20, ['tint',0]);
 g.setBipartition(5);
 tester.addTest('small graph', g);
 
-let lb; let ub;
-[g,lb,ub] = randomBecolor(8,5, 8,1, 5);
-tester.addTest(`small random (8,5,8,1, 5): [${lb}], [${ub}]`, g);
+random(8,5,8,1, 5)
+random(100,20,100,3, 25)
 
-[g,lb,ub] = randomBecolor(100,20,100,3, 25);
-tester.addTest(`medium random (100,20,100,3, 25): [${lb}], [${ub}]`, g);
-
-[g,lb,ub] = hardcase(8);
-tester.addTest(`small hard (8): [${lb}], [${ub}]`, g);
-
-[g,lb,ub] = hardcase(16);
-tester.addTest(`medium hard (16): [${lb}], [${ub}]`, g);
-
-if (!ae) {
-	[g,lb,ub] = hardcase(64);
-	tester.addTest(`large hard (64): [${lb}], [${ub}]`, g);
-}
+hard(7,1);
+hard(16);
+hard(32,1);
+hard(32,1.21);
+hard(32,1.26);
+hard(32,1.334);
+hard(32,1.51);
+hard(64);
 
 tester.run();

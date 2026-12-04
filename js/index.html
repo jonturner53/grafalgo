@@ -320,19 +320,15 @@ import verifySetCover from './approxAlgorithms/setCover/verifySetCover.mjs';
 import setCoverBYE from './approxAlgorithms/setCover/setCoverBYE.mjs';
 import setCoverC from './approxAlgorithms/setCover/setCoverC.mjs';
 
-import { maxColor, maxTint } from './approxAlgorithms/vecolor/common.mjs';
+import * as becolor from './approxAlgorithms/vecolor/becolorCommon.mjs';
 import becolorSplit from './approxAlgorithms/vecolor/becolorSplit.mjs';
 import becolorMdmatch from './approxAlgorithms/vecolor/becolorMdmatch.mjs';
 import becolorPmatch from './approxAlgorithms/vecolor/becolorPmatch.mjs';
-import verify from './approxAlgorithms/vecolor/verify.mjs';
-import hardcase from './approxAlgorithms/vecolor/hardcase.mjs';
-import randomBecolor from './approxAlgorithms/vecolor/randomBecolor.mjs';
+import becolorHardcase from './approxAlgorithms/vecolor/becolorHardcase.mjs';
 
 import FanGraph from './approxAlgorithms/vecolor/FanGraph.mjs';
 import FanLayers from './approxAlgorithms/vecolor/FanLayers.mjs';
-import {degreeBound,matchBound, iocntBound, splitBound, 
-		lowerBounds, upperBounds} from './approxAlgorithms/vecolor/common.mjs'; 
-import randomFcolor from './approxAlgorithms/vecolor/randomFcolor.mjs';
+import * as fcolor from './approxAlgorithms/vecolor/fcolorCommon.mjs';
 import fcolorTl from './approxAlgorithms/vecolor/fcolorTl.mjs';
 import fcolorTh from './approxAlgorithms/vecolor/fcolorTh.mjs';
 import fcolorCT from './approxAlgorithms/vecolor/fcolorCT.mjs';

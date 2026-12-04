@@ -1,4 +1,4 @@
-/** @file common.mjs
+/** @file becolorCommon.mjs
  * 
  *  @author Jon Turner
  *  @date 2026
@@ -7,13 +7,14 @@
  */
 
 import { assert, assertEnabled as ae } from '../../common/Assert.mjs';
-import List from '../../dataStructures/basic/List.mjs';
 import Graph from '../../dataStructures/graphs/Graph.mjs';
 import Flograph from '../../dataStructures/graphs/Flograph.mjs';
-import FanGraph from './FanGraph.mjs';
 import matchEG from '../../graphAlgorithms/match/matchEG.mjs';
 import maxflowPPf from '../../graphAlgorithms/maxflow/maxflowPPf.mjs';
-import becolorSplit from './becolorSplit.mjs';
+import { range, scramble } from '../../common/Random.mjs';
+import { randomRegularBigraph }
+		from '../../graphAlgorithms/misc/RandomGraph.mjs';
+import ecolorVerify from '../../graphAlgorithms/ecolor/ecolorVerify.mjs';
 
 // 
 // The following methods are used when generating unique tints
@@ -61,8 +62,6 @@ export function isTint(c, gap) {
 
 /** Determine the largest tint for a graph */
 export function maxTint(g) {
-	if (g.constructor.name == 'FanGraph')
-		return g.maxTint();
 	let max = 0;
 	for (let e = g.first(); e; e = g.next(e))
 		max = Math.max(max, g.tint(e));
@@ -78,54 +77,40 @@ export function maxColor(g) {
 	return cmax;
 }
 
+// lower bounds
+
 /** Compute lower bound on the required number of colors
  *  using the degree bound method.
- *  @param g is a Graph or FanGraph with edge tints
- *  @param gap is the nominal inter-tint spacing
+ *  @param g is a Graph with edge tints
  *  @return the lower bound
  */
-export function degreeBound(g, gap=1) {
+export function degreeBound(g) {
 	ae() && assert(g.tint);
 	let lb = 0;
-	if (g.constructor.name == 'FanGraph') {
-		for (let v = g.ni+1; v <= g.n; v++) {
-			let d = g.degree(v);
-			let evec = []; let i = 0;
-		  	for (let e = g.firstAt(v); e; e = g.nextAt(v,e))
-				evec[i++] = e;
-			evec.sort((e1,e2)=>g.tint(g.fan(e1))-g.tint(g.fan(e2)));
-			i = 1;
-			for (let e of evec) {
-		        lb = Math.max(lb, g.tint(g.fan(e)) + (d-i++));
-			}
+	for (let u = 1; u <= g.n; u++) {
+		let d = g.degree(u);
+		let evec = []; let i = 0;
+	  	for (let e = g.firstAt(u); e; e = g.nextAt(u,e))
+			evec[i++] = e;
+		evec.sort((e1,e2)=>g.tint(e1)-g.tint(e2));
+		i = 1;
+		for (let e of evec) {
+	        lb = Math.max(lb, g.tint(e) + (d-i++));
 		}
-	} else {
-		// this version does not require bipartite graph
-		for (let u = 1; u <= g.n; u++) {
-			let d = g.degree(u);
-			let evec = []; let i = 0;
-		  	for (let e = g.firstAt(u); e; e = g.nextAt(u,e))
-				evec[i++] = e;
-			evec.sort((e1,e2)=>g.tint(e1)-g.tint(e2));
-			i = 1;
-			for (let e of evec) {
-		        lb = Math.max(lb, g.tint(e) + (d-i++));
-			}
-	    }
-	}
-	return lb;
+    }
+	return lb-(maxTint(g)-1);
 }
 
 /** Compute lower bound on the required number of colors
  *  using the matching bound method.
- *  @param g is a Graph (not a FanGraph) with edge tints
- *  @param gap is the inter-tint spacing
- *  @return the lower bound
+ *  @param g is a Graph with edge tints
+ *  @return the lower bound, expressed as the number of colors
+ *  larger than the largest tint.
  */
-export function matchBound(g, gap=1) {
+export function matchBound(g) {
 	ae() && assert(g.tint);
 	let fc = new Graph(g.n, g.edgeRange);
-	let total = 0; let c; let cmax=0;
+	let total = 0; let c;
 	for (c = 1; total < g.m; c++) {
 		// construct G_c (by adding edges to previous G_c)
 		// could speed this up by first sorting edges by tint
@@ -136,34 +121,17 @@ export function matchBound(g, gap=1) {
 		let [match] = matchEG(fc);
 		total += match.size();
 	}
-	return Math.max(c-1, maxTint(g));
+	return (c-1) - maxTint(g);
 }
 
 /** Compute lower bound on the required number of colors
  *  using the input/output count method
- *  @param g is a Graph or FanGraph with edge tints
- *  @param gap is the inter-tint spacing
+ *  @param g is a Graph with edge tints
  *  @return the lower bound
  */
-export function iocntBound(g, gap=1) {
+export function iocntBound(g) {
 	ae() && assert(g.tint);
 	let minTint = new Int32Array(g.n+1).fill(g.m);
-	if (g.constructor.name == 'FanGraph') {
-		// when coloring fans, bound uses only output counts
-		for (let e = g.first(); e; e = g.next(e)) {
-			let v = g.output(e);
-			minTint[v] = Math.min(minTint[v], g.tint(g.fan(e)));
-		}
-		// minTint[v] is now smallest tint for an edge at v
-		let ocnt = new Int32Array(g.m+1); // # of outputs with a tint<=c
-		for (let v = g.ni+1; v <= g.n; v++) ocnt[minTint[v]]++;
-		for (let c = 1; c < ocnt.length ; c++) ocnt[c] += ocnt[c-1];
-		// ocnt[c] is now # of outputs in G_c with at least one edge
-		let c; let ecount = 0;
-		for (c = 1; ecount < g.m; c++) ecount += ocnt[c];
-		return Math.max(c-1, maxTint(g));
-	}
-	// no-fan case based on counts at both inputs and outputs
 	for (let e = g.first(); e; e = g.next(e)) {
 		let [u,v] = [g.input(e),g.output(e)];
 		minTint[u] = Math.min(minTint[u], g.tint(e));
@@ -178,16 +146,15 @@ export function iocntBound(g, gap=1) {
 
 	let c; let ecount = 0;
 	for (c = 1; ecount < g.m; c++) ecount += Math.min(icnt[c], ocnt[c]);
-	return Math.max(c-1, maxTint(g));
+	return (c-1) - maxTint(g);
 }
 
 /** Compute lower bound on the number of distinct tints covered
  *  by a coloring using the split bound method.
  *  @param g is a Graph with edge tints
- *  @param gap is the nominal inter-tint spacing
  *  @return the lower bound
  */
-export function splitBound(g, gap=1) {
+export function splitBound(g) {
 	ae() && assert(g.tint);
 	let d = new Int32Array(g.n+1);
 	for (let u = 1; u <= g.n; u++) d[u] = g.degree(u);
@@ -196,7 +163,7 @@ export function splitBound(g, gap=1) {
 	let fg = buildFlograph(g,tmax);
 
 	// find good bounds for binary search
-	let lo = Math.max(degreeBound(g,gap), matchBound(g,gap));
+	let lo = Math.max(degreeBound(g), matchBound(g));
 	let delta = 2; let hi = lo+delta;
 	while(1) {
 		if (check4split(g,d,tmax,fg,hi)) break;
@@ -212,7 +179,7 @@ export function splitBound(g, gap=1) {
 			lo = mid+1;
 		}
 	}
-	return hi;
+	return hi - maxTint(g);
 }
 
 /** Construct flow graph for determining split lower bound (split helper).
@@ -324,114 +291,85 @@ function adjustCapacities(g, d, tmax, fg, C, h) {
 	fg.cap(fg.firstOutof(fg.source), sinkCap);
 }
 
-// Upper bounds for FanGraphs
-
-/** Upper bound based on layer method with arbitrary assignment of
- *  fans to layers.
- */
-export function layerBound(g) {
-	let f = new Int32Array(g.ni+1);
-	for (let u = 1; u <= g.ni; u++) f[u] = g.firstFanAt(u);
-	let ocnt = new Int32Array(g.n+1); let totalWidth = 0;
-	let done = 0;
-	while (!done) {
-		// count the number of times each output is used by fans in f
-		ocnt.fill(0); let width = 0;
-		for (let u = 1; u <= g.ni; u++) {
-			if (!f[u]) continue;
-			for (let e = g.firstEdgeIn(f[u]); e; e = g.nextEdgeIn(f[u],e)) {
-				let v = g.output(e);
-				width = Math.max(width, ++ocnt[v]);
-			}
-		}
-		totalWidth += width;
-		done = 1;
-		for (let u = 1; u <= g.ni; u++) {
-			if (f[u]) f[u] = g.nextFanAt(u,f[u]);
-			if (f[u]) done = 0; 
-		}
-	}
-	return totalWidth;
-}
-
-/** Compute randomized upper bound on colors.
- *  @param fcmax is max input fan count
- *  @param odmax is max output degree
- *  @param no is number of outputs
- *  @return randomized upper bound
-
-think harder about this, relative to Pippenger bound.
-he shows existence of a solution among all palettes;
-I show probability > 1/2 for random choice of palettes
-implying that for this k, there must exist a solution,
-so why isn't his bound at least as strong as mine??
-
-If I don't find a solution after a given number of attempts,
-it only means there probably isn't one. Of course if I use
-binary search to keep looking until I succeed, then I am never
-wrong, but my best solution may exceed the bound.
-
-one can also ask why kkp is not better than ym since it only
-assigns colors to palettes, not to edges, leaving more flexibility;
-here the reason is that kkp proof does not use that flexibility.
-
- */
-export function randomPaletteBound(fcmax, odmax, no) {
-	let k = Math.ceil(2*Math.sqrt((Math.log(2*odmax*no) /
-								   Math.log(Math.log(2*odmax*no)))));
-	return k * Math.max(fcmax, odmax);
-}
-
-export function kkpBound(fcmax, odmax, no) {
-	return (fcmax-1) * Math.floor(Math.log2(2*no)) + 2*odmax;
-}
-
-/** Compute worst-case upper bounds on colors.
- *  @param fcmax is max fan count
- *  @param odmax is max output degree
- *  @param no is number of outputs
- *  @return vector [rand,kkp,ym] of upper bounds, where rand is the randomized
- *  upper bound, kkp is Kirkpatrick, Klawe and Pippenger bound, ym is the
- *  Yang and Masson bound
- */
-export function ymBound(fcmax, odmax, no) {
-	let k = 2;
-	let b0 = (fcmax-1)*k + (odmax-1)*(no**(1/k)) + 1;
-	let b1 = (fcmax-1)*(k+1) + (odmax-1)*(no**(1/(k+1))) + 1;
-	while (b0 > b1) {
-		k++;
-		b0 = b1;
-		b1 = (fcmax-1)*(k+1) + (odmax-1)*(no**(1/(k+1))) + 1;
-	}
-	return Math.ceil(b0);
-}
-
 /** Return array of lower bounds on the number of colors required. */
-export function lowerBounds(g, gap=1) {
-	return g.constructor.name == 'FanGraph' ?
-				(g.tint ? [degreeBound(g,gap), iocntBound(g,gap)] :
-						  [Math.max(g.maxFanCount(), g.maxDegree()[1])]) :
-				(g.m > 500 ?
-					[degreeBound(g,gap), matchBound(g,gap)] : 
-					[degreeBound(g,gap), matchBound(g,gap), splitBound(g,gap)]);
+export function lowerBounds(g) {
+	return [degreeBound(g), matchBound(g)];
 }
 
-/** Return array of upper bounds on the number of colors required. */
-export function upperBounds(g, gap=1) {
-	let tmax = (g.tint ? maxTint(g) : 1);
-	if (g.constructor.name == 'FanGraph') {
-		let fcmax = g.maxFanCount();
-		let [,odmax] = g.maxDegree();
-		let no = g.no;
-		return [(tmax-1) + layerBound(g),
-				(tmax-1) + ymBound(fcmax,odmax,no),
-				(tmax-1) + kkpBound(fcmax,odmax,no)];
-	} else {
-		let clone = Graph.clone(g);
-		if (g.color) clone.reset_color();
-		clone.setBipartition(g.getBipartition());
-		becolorSplit(clone);
-		let cmax = maxColor(clone);
-		return [cmax, (tmax-1) + Math.max(...g.maxDegree())];
+/** Return array of upper bounds on the largest color required for
+ *  graphs with specified parameters.
+ *  @param idmax is largest input degree
+ *  @param odmax is largest output degree
+ *  @param return the upper bound expressed as the number of colors larger
+ *  than the largest tint
+ */
+export function upperBound(idmax, odmax) {
+	return Math.max(idmax,odmax)-1;
+}
+
+/** Generate a random bipartite test case for bounded edge coloring.
+ *  @param ni is the number of inputs to the graph
+ *  @param id is the average degree of any input vertex
+ *  @param no is the number outputs
+ *  @param degree regularity [i,j] means the input degrees may differ
+ *  by <i and the output degrees by <j; can abbreviate [i,i] as i.
+ *  @param tcount is the number of tints to be used (must be at least
+ *  equal to the largest input degree)
+ *  @param gap specifies speedup factor for use in switching
+ *  applications; color tints are selected to emulate packet arrival
+ *  times separated by intervals larger than 1
+ *  @return a random graph with tints for each edge
+ *  that can be colored with cmax or fewer colors
+ */
+export function random(ni, id, no=ni, reg=1, tcount=0, gap=1) {
+    // generate a random bipartite graph
+	let g = randomRegularBigraph(ni, id, no, reg);
+	g.addEdgeProperty(['tint',0]); g.addEdgeProperty(['color',0]);
+	let [idmax,odmax] = g.maxDegree(); let dmax = Math.max(idmax, odmax);
+	if (!tcount) tcount = idmax;
+	ae() && assert(tcount >= idmax);
+
+	// assign random tints to edges at each input
+	let x = range(tcount);
+	for (let u = 1; u <= ni; u++) {
+		scramble(x); let i = 1;
+		for (let e = g.firstAt(u); e; e = g.nextAt(u,e)) {
+			g.tint(e, itint(x[i++],gap));
+		}
 	}
+	return g;
+}
+
+/** Create string representation of a becolor graph.
+ *  Shows only the adjacency lists at inputs and uses upper-case to
+ *  identify outputs.
+ *  @param g is a graph with tints and possibly colors
+ *  @param show controls what edge properties are shown: 1 for tints,
+ *  2 for colors, 3 for both.
+ */
+export function toString(g,show=1) {
+	return g.toString(5,(e,u) => {
+							let v = g.mate(u,e); let ic = g.inputCount();
+							let s = g.x2c(v-ic,1) + ':';
+							if (show == 1) s += g.tint(e);
+							else if (show == 2) s += g.color(e);
+							else s += `${g.tint(e)}/${g.color(e)}`;
+							return s;
+						});
+}
+
+/** Verify a bounded edge coloring.
+ *  @param g is a bipartite graph with weights, representing colors
+ *  @return a string which is empty if the coloring is a proper
+ *  edge coloring with the minimum number of colors, otherwise an error string
+ */
+export function verify(g) {
+	let s = ecolorVerify(g);
+	if (s) return s;
+	for (let e = g.first(); e; e = g.next(e)) {
+		if (g.color(e) < g.tint(e)) 
+			return `color ${g.color(e)} of edge ${g.e2s(e)} ` +
+				   `violates its tint ${g.tint(e)}`;
+	}
+	return '';
 }

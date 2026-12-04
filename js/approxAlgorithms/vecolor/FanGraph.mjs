@@ -42,7 +42,7 @@ export default class FanGraph extends Graph {
 	unused_;        // unused_[u] is first unused color at input u
 
 	num_colored;	// number of edges colored
-	top_color;		// highest color number assigned to an edge
+	max_color;		// highest color number assigned to an edge
 
 	vlist_;			// temporary list of vertices
 
@@ -89,7 +89,7 @@ export default class FanGraph extends Graph {
 			this.owner_[c] = new Int32Array(ni+1);
 		}
 		this.color_edges = new ListSet(this.edgeRange, crange);
-		this.num_colored = this.top_color = 0;
+		this.num_colored = this.max_color = 0;
 
 		this.vlist_ = new List(this.n);
 	}
@@ -101,7 +101,7 @@ export default class FanGraph extends Graph {
 	get nf() { return this.fans_.n; }
 
 	get crange() { return this.usage_.length-1; }
-	get cmax() { return this.top_color; }
+	get cmax() { return this.max_color; }
 
 	firstFan() { return this.fans_.first(1); }
 	nextFan(f) { return this.fans_.next(f,1); }
@@ -374,9 +374,9 @@ export default class FanGraph extends Graph {
 
 		// note: cc remains bound to fan, even if usage now 0
 		if (cc) this.num_colored--;
-		if (cc && (cc == this.top_color)) {
-			while (this.top_color && !this.firstEdgeColored(this.top_color)) {
-				this.top_color--;
+		if (cc && (cc == this.max_color)) {
+			while (this.max_color && !this.firstEdgeColored(this.max_color)) {
+				this.max_color--;
 			}
 		}
 
@@ -389,7 +389,7 @@ export default class FanGraph extends Graph {
 		if (c && !this.owner(c,u)) this.bind(c,f);
 		if (c) { this.usage_[c][u]++; this.usage_[c][v]++; }
 		if (c) this.num_colored++;
-		if (c > this.top_color) this.top_color = c;
+		if (c > this.max_color) this.max_color = c;
 		
 		return this.color_(e);
 	}
