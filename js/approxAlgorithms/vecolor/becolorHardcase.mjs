@@ -166,7 +166,7 @@ function hardcaseKcolorable(n, k, gap=1) {
  *  @return the index of a tint that is an upper bound on the
  *  largest color that must be used to color hardcase(n)
  */
-export function hardcaseUpperBound(n, gap) {
+export function hardcaseUpperBound(n, gap=1) {
 	if (gap == 1) return Math.ceil((n-1)/3);
 
 	let x0 = Math.floor(n/2);

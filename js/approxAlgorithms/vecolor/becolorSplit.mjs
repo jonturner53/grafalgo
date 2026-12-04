@@ -77,10 +77,13 @@ export default function becolorSplit(g, trace=0) {
 
 	let cmax = h2 + Math.max(...J.maxDegree()) - 1;
 	if (trace) {
-		ts += g.toString(5,(e,u)=>`${g.x2s(g.mate(u,e))}:` +
-                              `${g.tint(e)}/${g.color(e)}` +
-							  (H.validEdge(e) ? '.' : '')) +
-							  `colors: [${cmax},${cmax-fmax}]\n`;
+		ts += g.toString(5,(e,u)=> {
+                              let v = g.mate(u,e); let ic = g.inputCount();
+                              let s = g.x2c(v-ic,1) + ':' +
+                              		  `${g.tint(e)}/${g.color(e)}` +
+							  		  (H.validEdge(e) ? '.' : '');
+                               return s;
+							}) + `colors: [${cmax},${cmax-fmax}]\n`;
 	}
 	return [ts, { 'C': [cmax,cmax-fmax], 'steps': steps }];
 }

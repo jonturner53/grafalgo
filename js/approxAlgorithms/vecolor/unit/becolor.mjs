@@ -24,7 +24,7 @@ function hard(ni, gap=1) {
     let tmax = bec.maxTint(g);
 	let [lb,ub] =  [bec.splitBound(g,gap),
 					hardcaseUpperBound(ni,gap)];
-	tester.addTest(`${ni<=16 ? "small" : (ni<= 32 ? "medium" : "large")} `
+	tester.addTest(`${ni<=9 ? "small" : (ni<= 32 ? "medium" : "large")} `
 				   + `hard(${ni},${gap}) [${lb},${ub}]`, g);
 }
 
@@ -56,7 +56,7 @@ random(8,5,8,1, 5)
 random(100,20,100,3, 25)
 
 hard(7,1);
-hard(16);
+hard(16,1);
 hard(32,1);
 hard(32,1.21);
 hard(32,1.26);

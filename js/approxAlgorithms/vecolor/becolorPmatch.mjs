@@ -11,7 +11,7 @@ import List from '../../dataStructures/basic/List.mjs';
 import ListPair from '../../dataStructures/basic/ListPair.mjs';
 import Graph from '../../dataStructures/graphs/Graph.mjs';
 import pbimatchHKT from '../../graphAlgorithms/vmatch/pbimatchHKT.mjs';
-import { maxTint } from './becolorCommon.mjs';
+import * as bec from './becolorCommon.mjs';
 
 /** Find a bounded edge coloring using the max degree matching method.
  *  Edges are colored using a succession of matching which give priority
@@ -38,7 +38,7 @@ export default function becolorPmatch(g, trace=0) {
 		// subgraph of uncolored edges with tints <= c
 	let ts = '';
 	if (trace) {
-		ts += 'graph with tints\n' + g.toString(5) + '\nmatchings\n';
+		ts += 'graph with tints\n' + bec.toString(g,1) + '\nmatchings\n';
 	}
 	let c; let cmax = c;
 	let count = 0;  // number of edges colored so far
@@ -65,12 +65,10 @@ export default function becolorPmatch(g, trace=0) {
 		cmax = c;
 		steps += g.n + g.m;
 	}
-	let fmax = maxTint(g);
+	let fmax = bec.maxTint(g);
 	if (trace) {
-		ts += '\ngraph with tints and colors\n' +
-				g.toString(5,(e,u)=>`${g.x2s(g.mate(u,e))}:` +
-						 	 `${g.tint(e)}/${g.color(e)}`) +
-						 	 `colors: [${cmax},${cmax-fmax}]\n`;
+		ts += '\ngraph with colors\n' + bec.toString(g,2) +
+			  `colors: [${cmax},${cmax-fmax}]`;
 	}
 	return [ts, { 'C': [cmax,cmax-fmax], 'steps': steps }];
 }
