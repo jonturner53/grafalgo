@@ -15,7 +15,7 @@ import fcolorBsearch from './fcolorBsearch.mjs';
 import mcflowJEK from '../../graphAlgorithms/mcflow/mcflowJEK.mjs';
 import bimatchHK from '../../graphAlgorithms/match/bimatchHK.mjs';
 import setCoverC from '../setCover/setCoverC.mjs';
-import {lowerBounds} from './common.mjs';
+import {lowerBounds} from './fcolorCommon.mjs';
 
 /** Find an edge fan coloring using repeated applications of Chvatal's
  *  greedy set covering algorithm.

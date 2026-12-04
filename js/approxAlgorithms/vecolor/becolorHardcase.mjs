@@ -198,8 +198,6 @@ export function hardcaseColor(n,gap) {
 		if (!isTint(c,gap)) b[i++] = c;
 	}
 
-console.log(k,b);
-
 	// color edges in main triangle
 	for (let v = n+1; v <= 2*n; v++) {
 		for (let e = g.firstAt(v); e; e = g.nextAt(v,e)) {
