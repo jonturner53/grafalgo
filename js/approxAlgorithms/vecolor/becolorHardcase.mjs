@@ -44,7 +44,7 @@ export function hardcase(n, gap=1, fanGraph=0) {
  *  @param gap is the tint spacing
  *  @return next "bonus" color larger than c
  */
-export function nextBonus(c,gap) {
+function nextBonus(c,gap) {
 	c--
 	while (isTint(c,gap)) c--
 	return c;
