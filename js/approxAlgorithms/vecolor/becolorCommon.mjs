@@ -98,7 +98,7 @@ export function degreeBound(g) {
 	        lb = Math.max(lb, g.tint(e) + (d-i++));
 		}
     }
-	return lb-(maxTint(g)-1);
+	return lb - maxTint(g);
 }
 
 /** Compute lower bound on the required number of colors
@@ -350,12 +350,12 @@ export function random(ni, id, no=ni, reg=1, tcount=0, gap=1) {
 export function toString(g,show=1) {
 	return g.toString(5,(e,u) => {
 							let v = g.mate(u,e); let ic = g.inputCount();
-							let s = g.x2c(v-ic,1) + ':';
+							let s = g.x2c(v-ic) + ':';
 							if (show == 1) s += g.tint(e);
 							else if (show == 2) s += g.color(e);
 							else s += `${g.tint(e)}/${g.color(e)}`;
 							return s;
-						});
+						}, u => g.x2c(u,1));
 }
 
 /** Verify a bounded edge coloring.

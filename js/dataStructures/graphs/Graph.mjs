@@ -507,8 +507,9 @@ export default class Graph extends Top {
 	 *		0b0001 causes the adjacency lists to be shown on separate lines
 	 *		0b0010 causes empty lists to be shown explicitly
 	 *		0b0100 omits edges from the list of the "larger" endpoint
-	 *      0b1000 triggers special bipartite formatting in which outputs
-	 *             are shown as upper-case letters, starting with 'A';
+	 *      0b1000 triggers special bipartite formatting in which inputs
+	 *             are shown as upper-case letters, starting with 'A' and
+	 *             outputs are shown as lower-case letters, starting with 'a';
 	 *			   assumes graph has bipartition with inputs preceding outputs
 	 *  @param elab is an optional labeling function used to produce the
 	 *  string that represents an edge in an adjacency list; by default,
@@ -528,13 +529,13 @@ export default class Graph extends Top {
 							let v = this.mate(u,e);
 							let V = v - this.inputCount();
 							return '' +
-								(fmt&8 ? this.x2c(V,1) : this.x2c(v)) + 
+								(fmt&8 ? this.x2c(V) : this.x2c(v)) + 
 								(pname && this[pname](e) != undefined ?
 								':' + Top.datum2string(this[pname](e)) : '');
 							};
 
 		}
-		if (!vlab) vlab = ((u) => this.x2s(u));
+		if (!vlab) vlab = ((u) => this.x2c(u,1));
 		let s = '';
 		for (let u = 1; u <= this.n; u++) {
 			let ss = this.alist2string(u, elab, fmt&4);
