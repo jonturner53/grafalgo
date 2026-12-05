@@ -13,7 +13,7 @@ import findSplit from '../../graphAlgorithms/misc/findSplit.mjs';
 import bidcsF from '../../graphAlgorithms/vmatch/bidcsF.mjs';
 import mdmatchG from '../../graphAlgorithms/vmatch/mdmatchG.mjs';
 import ecolorG from '../../graphAlgorithms/ecolor/ecolorG.mjs';
-import { degreeBound, maxTint } from './becolorCommon.mjs';
+import * as bec from './becolorCommon.mjs';
 
 /** Find a bounded edge coloring using the max degree matching method.
  *  @param g is the graph to be colored, with tints; assumed to be bipartite
@@ -24,8 +24,9 @@ export default function becolorSplit(g, trace=0) {
 	let ts = ''; let steps = 0;
 	assert(g.hasBipartition);
 	if (!g.color) g.addEdgeProperty(['color',0]);
+	if (trace) ts += 'graph with tints\n' + bec.toString(g,1);
 
-	let fmax = maxTint(g);
+	let fmax = bec.maxTint(g);
 	let h = Math.ceil(fmax/2);		// first color for H
 	let gh = new Graph(g.n,g.edgeRange); gh.setBipartition(g.getBipartition());
 	for (let e = g.first(); e; e = g.next(e)) {
@@ -77,14 +78,8 @@ export default function becolorSplit(g, trace=0) {
 
 	let cmax = h2 + Math.max(...J.maxDegree()) - 1;
 	if (trace) {
-		ts += g.toString(5,(e,u)=> {
-                              let v = g.mate(u,e); let ic = g.inputCount();
-                              let s = g.x2c(v-ic) + ':' +
-                              		  `${g.tint(e)}/${g.color(e)}` +
-							  		  (H.validEdge(e) ? '.' : '');
-                               return s;
-							}, u=>g.x2c(u,1))
-					+ `colors: [${cmax},${cmax-fmax}]\n`;
+		ts += 'graph with colors\n' + bec.toString(g,2) +
+				`colors: [${cmax},${cmax-fmax}]\n`;
 	}
 	return [ts, { 'C': [cmax,cmax-fmax], 'steps': steps }];
 }
