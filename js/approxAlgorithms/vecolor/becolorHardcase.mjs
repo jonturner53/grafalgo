@@ -1,4 +1,4 @@
-/** \file hardcase.mjs
+/** \file becolorHardcase.mjs
  *
  *  @author Jon Turner
  *  @date 2023
@@ -18,7 +18,7 @@ import { itint, isTint, maxTint } from './becolorCommon.mjs';
  *  @return a graph with tints, together with an array of lower bounds
  *  on the optimal solution value and a second array of upper bounds
  */
-export function hardcase(n, gap=1, fanGraph=0) {
+export default function becolorHardcase(n, gap=1, fanGraph=0) {
 	let g = new Graph(3*n-1, n*n, ['tint',0]);
 	g.setBipartition(n);
 	for (let u = 1; u <= n; u++) {

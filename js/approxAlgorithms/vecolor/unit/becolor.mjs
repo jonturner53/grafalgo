@@ -13,19 +13,20 @@ import * as bec from '../becolorCommon.mjs';
 import becolorMdmatch from '../becolorMdmatch.mjs';
 import becolorPmatch from '../becolorPmatch.mjs';
 import becolorSplit from '../becolorSplit.mjs';
-import { hardcase, hardcaseUpperBound, hardcaseColor } from '../becolorHardcase.mjs';
+import becolorHardcase, { hardcaseUpperBound, hardcaseColor }
+		from '../becolorHardcase.mjs';
 import Graph from '../../../dataStructures/graphs/Graph.mjs';
 
 disableAssert();
 
 function hard(ni, gap=1) {
 	if (ae() && ni*ni>1024) return;
-	let g = hardcase(ni,gap);
+	let g = becolorHardcase(ni,gap);
     let tmax = bec.maxTint(g);
 	let [lb,ub] =  [bec.splitBound(g,gap),
 					hardcaseUpperBound(ni,gap)];
 	tester.addTest(`${ni<=9 ? "small" : (ni<= 32 ? "medium" : "large")} `
-				   + `hard(${ni},${gap}) [${lb},${ub}]`, g);
+				   + `hardcase(${ni},${gap}) [${lb},${ub}]`, g);
 }
 
 function random(ni, id, no, reg=1, tmax=1, gap=1) {
