@@ -1,4 +1,4 @@
-/** @file fcolorCommon.mjs
+/** @file fcolor.mjs
  * 
  *  @author Jon Turner
  *  @date 2026
@@ -7,7 +7,7 @@
  */
 
 import { assert, assertEnabled as ae } from '../../common/Assert.mjs';
-import * as bec from './becolorCommon.mjs';
+import * as bec from './becolor.mjs';
 import { range, scramble, randomInteger } from '../../common/Random.mjs';
 import { randomFraction } from '../../common/Random.mjs';
 import { randomBigraph, randomRegularBigraph }

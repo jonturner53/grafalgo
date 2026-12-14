@@ -1,4 +1,4 @@
-/** @file becolorCommon.mjs
+/** @file becolor.mjs
  * 
  *  @author Jon Turner
  *  @date 2026

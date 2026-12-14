@@ -14,7 +14,7 @@ import ListSet from '../../dataStructures/basic/ListSet.mjs';
 import Graph from '../../dataStructures/graphs/Graph.mjs';
 import fcolorBsearch from './fcolorBsearch.mjs';
 import bimatchHK from '../../graphAlgorithms/match/bimatchHK.mjs';
-import { lowerBounds } from './fcolorCommon.mjs';
+import { lowerBounds } from './fcolor.mjs';
 
 let eg;     // shared reference to EdgeGroups object
 
