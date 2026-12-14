@@ -11,7 +11,7 @@ import List from '../../dataStructures/basic/List.mjs';
 import ListPair from '../../dataStructures/basic/ListPair.mjs';
 import Graph from '../../dataStructures/graphs/Graph.mjs';
 import pbimatchHKT from '../../graphAlgorithms/vmatch/pbimatchHKT.mjs';
-import * as bec from './becolorCommon.mjs';
+import * as bec from './becolor.mjs';
 
 /** Find a bounded edge coloring using the max degree matching method.
  *  Edges are colored using a succession of matching which give priority
@@ -68,7 +68,7 @@ export default function becolorPmatch(g, trace=0) {
 	let fmax = bec.maxTint(g);
 	if (trace) {
 		ts += '\ngraph with colors\n' + bec.toString(g,2) +
-			  `colors: [${cmax},${cmax-fmax}]`;
+			  `colors: [${cmax},${cmax-fmax}]\n`;
 	}
 	return [ts, { 'C': [cmax,cmax-fmax], 'steps': steps }];
 }

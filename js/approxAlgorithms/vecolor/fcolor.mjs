@@ -62,34 +62,6 @@ export function iocntBound(g) {
 
 // Upper bounds
 
-/** Upper bound based on layer method with arbitrary assignment of
- *  fans to layers.
- */
-export function layerBound(g) {
-	let f = new Int32Array(g.ni+1);
-	for (let u = 1; u <= g.ni; u++) f[u] = g.firstFanAt(u);
-	let ocnt = new Int32Array(g.n+1); let totalWidth = 0;
-	let done = 0;
-	while (!done) {
-		// count the number of times each output is used by fans in f
-		ocnt.fill(0); let width = 0;
-		for (let u = 1; u <= g.ni; u++) {
-			if (!f[u]) continue;
-			for (let e = g.firstEdgeIn(f[u]); e; e = g.nextEdgeIn(f[u],e)) {
-				let v = g.output(e);
-				width = Math.max(width, ++ocnt[v]);
-			}
-		}
-		totalWidth += width;
-		done = 1;
-		for (let u = 1; u <= g.ni; u++) {
-			if (f[u]) f[u] = g.nextFanAt(u,f[u]);
-			if (f[u]) done = 0; 
-		}
-	}
-	return totalWidth;
-}
-
 /** Compute randomized upper bound on colors.
  *  @param fcmax is max input fan count
  *  @param odmax is max output degree

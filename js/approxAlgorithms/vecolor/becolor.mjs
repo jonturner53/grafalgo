@@ -340,6 +340,127 @@ export function random(ni, id, no=ni, reg=1, tcount=0, gap=1) {
 	return g;
 }
 
+/** Generate a hard test case.
+ *  @param n is the number of inputs
+ *  @param gap is the nominal inter-tint spacing (used to model speedup in
+ *  crossbar scheduling applications)
+ *  @return a graph with tints and colors
+ */
+export function hardcase(n, gap=1) {
+	let g = new Graph(3*n-1, n*n, ['tint',0]);
+	g.setBipartition(n);
+	for (let u = 1; u <= n; u++) {
+		for (let i = 1; i <= u; i++) {
+			let e = g.join(u, n+i); g.tint(e, itint(i,gap));
+		}
+		for (let i = u+1; i <= n; i++) {
+			let e = g.join(u, 2*n+u); g.tint(e, itint(i,gap));
+		}
+	}
+	return g
+}
+
+/** Color a hardcase graph with a specified number of extra colors.
+ *  @param g is a graph constructed using hardcase(n,gap)
+ *  @param k is the number of extra colors to be used for the coloring
+ *  it is assumed to be at least equal to hardbound(n,gap)
+ *  @return the graph with its edges colored.
+ */
+export function hardcolor(g,k) {
+	if (!g.color) g.addEdgeProperty(['color',0]);
+	let n = g.inputCount();
+
+	// initialize t[i] to be the i-th tint
+	let t = new Array(n+1);
+	for (let e = g.firstAt(n); e; e = g.nextAt(n,e)) {
+		t[g.mate(n,e)-n] = g.tint(e);
+	}
+
+	// create a descending list of bonus colors
+	let b = new Array(t[n]-n);
+	let j = 0;
+	for (let i = n; i > 1; i--) {
+		for (let c = t[i]-1; c != t[i-1]; c--) b[j++] = c;
+	}
+
+	// color edges in main triangle
+	for (let v = n+1; v <= 2*n; v++) {
+		for (let e = g.firstAt(v); e; e = g.nextAt(v,e)) {
+			let u = g.mate(v,e);
+			let d = (n-u) + (v-n);  // diagonal in main triangle
+			if (d > n-k) g.color(e, t[n] + d-(n-k));
+			else if (d > n-2*k && u <= 2*k) g.color(e, t[d-(n-2*k)])
+			else if (d <= k) g.color(e, t[(n+1)-d]);
+			else if (d <= Math.ceil(n/2)) g.color(e, t[d]);
+			else if (u > d-1) g.color(e, t[d]);
+			else g.color(e, b[(n-k)-d]);
+		}
+	}
+
+	// color the rest
+	for (let v = 2*n+1; v <= 3*n-1; v++) {
+		for (let e = g.firstAt(v); e; e = g.nextAt(v,e))
+			g.color(e, g.tint(e));
+	}
+	return g;
+}
+
+/** Compute an upper bound on the number of tints that must be colered
+ *  when coloring a hardcase instance.
+ *  @param n is the size of the hardcase instance
+ *  @param gap is the inter-tint spacing
+ *  @return the index of a tint that is an upper bound on the
+ *  largest color that must be used to color hardcase(n)
+ */
+export function hardbound(n, gap=1) {
+	if (gap == 1) return Math.ceil((n-1)/3);
+
+	let x0 = Math.floor(n/2);
+	let r0 = n-(x0+1);
+	let B = itint(n,gap)-n;
+	let k = (2*(x0-B) <= r0) ? Math.max(0,x0-B) :
+							   Math.ceil(((x0-(B-1))+r0)/3);
+	while (!hardcolorable(n,k,gap)) k++;
+
+	return k;
+}
+
+/** Determine if hardcase instance can be colored with specified # of
+ *  extra colors using "standard" coloring strategy
+ *  @param n specifies the size of the hardcase instance
+ *  @param k specifies the number of extra colors that can be used
+ *  @param gap is the tint spacing
+ *  @return true if hardcase(n,gap) can be colored with the largest color
+ *  being fmax+k
+ */
+function hardcolorable(n, k, gap=1) {
+	if (3*k >= n-1) return true;
+	else if (gap == 1) return false;
+
+	let r = (n-k)-1;
+	let c = (n-2*k)-1;
+	let b = nextBonus(itint(n,gap),gap);
+	while (r > 2*k && r >= (n+1)/2 && c > 0) {
+		if (b < itint(c,gap)) {
+			return false;
+		}
+		b = nextBonus(b,gap);
+		r -= 1; c -= 2;
+	}
+	return true;
+}
+
+/** Determine next smaller "bonus" color.
+ *  @param c is a color
+ *  @param gap is the tint spacing
+ *  @return next "bonus" color larger than c
+ */
+function nextBonus(c,gap) {
+	c--
+	while (isTint(c,gap)) c--
+	return c;
+}
+
 /** Create string representation of a becolor graph.
  *  Shows only the adjacency lists at inputs and uses upper-case to
  *  identify outputs.
