@@ -18,7 +18,7 @@ import fcolorBsearch from './fcolorBsearch.mjs';
 import mcflowJEK from '../../graphAlgorithms/mcflow/mcflowJEK.mjs';
 import bimatchHK from '../../graphAlgorithms/match/bimatchHK.mjs';
 
-/** Find a fan coloring using Turner's hybrid algorithm.
+/** Find a fan coloring using Turner's hybridd algorithm.
  *  @param g is a fan graph to be colored
  *	@param imethod(g, C) is a function that computes a (possibly incomplete)
  *  coloring of g using colors no larger than C
